@@ -1,6 +1,7 @@
 # @notareum/sdk
 
 [![npm version](https://img.shields.io/npm/v/@notareum/sdk.svg)](https://www.npmjs.com/package/@notareum/sdk)
+[![CI](https://github.com/notareum/notareum-ts-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/notareum/notareum-ts-sdk/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue.svg)](./tsconfig.json)
 
@@ -237,6 +238,12 @@ npm run build      # tsc -> dist/
 
 Client tests run against a small JSON-RPC node (`test/helpers/fake-node.ts`) whose contracts answer through the real ABIs, so a client that calls a function the contracts do not have fails the suite.
 
+## Contributing
+
+Issues and pull requests are welcome. Before opening a pull request, run `npm run lint` and `npm test`, and write commits as [Conventional Commits](https://www.conventionalcommits.org/): the commit type decides whether a release is cut, as described below. A change to the `.nota` format or to a contract ABI belongs in [`core`](https://github.com/notareum/core) or [`contracts`](https://github.com/notareum/contracts) first and reaches this repository through `npm run sync`.
+
+To report a vulnerability, email **security@notareum.com** instead of opening an issue.
+
 ## Versioning & Releases
 
 Releases are automated by [semantic-release](https://semantic-release.gitbook.io) on every push to `main` (and `next` / `beta` / `alpha` for pre-releases). Versioning, changelog, git tag, GitHub release, and npm publish all derive from [Conventional Commits](https://www.conventionalcommits.org/):
@@ -282,6 +289,7 @@ At the time of writing these implement protocol v1.0.
 - Docs:    <https://docs.notareum.com>
 - Whitepaper: <https://notareum.com/whitepaper>
 - Protocol spec: <https://github.com/notareum/protocol>
+- Contracts: <https://github.com/notareum/contracts>
 - Issues: <https://github.com/notareum/notareum-ts-sdk/issues>
 
 ## License
