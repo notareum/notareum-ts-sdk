@@ -7,6 +7,7 @@
  */
 
 import { keccak256, solidityPacked } from "ethers";
+import { NOTA_MAX_SIGNATURE_BYTES } from "../constants.js";
 import { NotaConformanceError } from "../errors.js";
 import { checkEcdsaSignature } from "../crypto/eip712.js";
 import { encodeUtf8 } from "../utf8.js";
@@ -143,6 +144,11 @@ export function validateSignature(value: unknown): NotaSignature {
     if (problem !== null) reject("G9", "SIGN.signature", problem);
   } else if (typeof o.signature !== "string" || !HEX_BYTES_RE.test(o.signature)) {
     reject("SIGNATURE", "SIGN.signature", "must be 0x plus an even number of lowercase hex digits");
+  } else {
+    const bytes = (o.signature.length - 2) / 2;
+    if (bytes > NOTA_MAX_SIGNATURE_BYTES) {
+      reject("G2", "SIGN.signature", `is ${bytes} bytes; the limit is ${NOTA_MAX_SIGNATURE_BYTES}`);
+    }
   }
   if (!isEip55Address(o.signer)) {
     reject("SIGNATURE", "SIGN.signer", "must be an EIP-55 checksummed address");

@@ -221,4 +221,10 @@ describe("buildSignature", () => {
     expect(() => buildSignature({ signature: "0x" + "11".repeat(64), signer: ISSUER, scheme: "eip712-secp256k1" })).toThrow(/G9/);
     expect(() => buildSignature({ signature: sig65, signer: ISSUER.toLowerCase(), scheme: "eip712-secp256k1" })).toThrow(NotaConformanceError);
   });
+
+  it("limits an erc1271 signature to 4,096 bytes", () => {
+    const build = (bytes: number) => buildSignature({ signature: "0x" + "ab".repeat(bytes), signer: ISSUER, scheme: "erc1271" });
+    expect(build(4_096).signature).toHaveLength(2 + 2 * 4_096);
+    expect(() => build(4_097)).toThrow(/G2.*4097 bytes; the limit is 4096/);
+  });
 });

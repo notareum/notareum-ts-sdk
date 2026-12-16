@@ -82,7 +82,8 @@ export interface NotaSignature {
   scheme: NotaSignatureScheme;
   /**
    * For `eip712-secp256k1`: the 65-byte ECDSA signature (r, s, v) over `notaId`.
-   * For `erc1271`: the bytes passed to `isValidSignature(notaId, signature)`.
+   * For `erc1271`: the bytes passed to `isValidSignature(notaId, signature)`,
+   * at most 4,096.
    * Lowercase hex.
    */
   signature: string;

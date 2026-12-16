@@ -144,6 +144,8 @@ export const NOTA_MAX_FILE_BYTES = 65_536;
 export const NOTA_MAX_CONTENT_BYTES = 4_096;
 /** `META` payload limit: 32,768 bytes. */
 export const NOTA_MAX_METADATA_BYTES = 32_768;
+/** Limit on the decoded signature in `SIGN`: 4,096 bytes. */
+export const NOTA_MAX_SIGNATURE_BYTES = 4_096;
 /** JSON nesting depth limit for any payload. */
 export const NOTA_MAX_JSON_DEPTH = 8;
 

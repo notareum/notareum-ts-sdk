@@ -28,6 +28,7 @@ describe("constants", () => {
     expect(core.NOTA_MAX_FILE_BYTES).toBe(65_536);
     expect(core.NOTA_MAX_CONTENT_BYTES).toBe(4_096);
     expect(core.NOTA_MAX_METADATA_BYTES).toBe(32_768);
+    expect(core.NOTA_MAX_SIGNATURE_BYTES).toBe(4_096);
     expect(core.NOTA_MAX_JSON_DEPTH).toBe(8);
     expect(core.NOTA_FIELD_BYTE_LIMITS).toEqual({
       type: 32,

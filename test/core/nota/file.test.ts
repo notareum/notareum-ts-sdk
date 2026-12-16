@@ -330,6 +330,14 @@ describe("trust rule 3: the signature", () => {
     expect(nota.signatureVerified).toBe(false);
     expect(nota.state).toBe("unconfirmed");
   });
+
+  it("rejects an erc1271 signature over 4,096 bytes, and accepts one of exactly that size", async () => {
+    const parts = await mintParts(plainContent(), null, { controlProof: "claimed" });
+    const fileWith = (bytes: number) =>
+      assemble({ ...parts, signature: { scheme: "erc1271", signature: "0x" + "5a".repeat(bytes), signer: ISSUER } });
+    expect(readNota(fileWith(4_096)).signature.scheme).toBe("erc1271");
+    expectRule(() => readNota(fileWith(4_097)), "G2", "SIGN.signature");
+  });
 });
 
 describe("what the ruleset 1 gate guarantees about a receipt", () => {
