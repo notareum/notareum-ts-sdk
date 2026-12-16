@@ -111,9 +111,22 @@ describe("check (preflight)", () => {
     );
     expect(await reader.check(draft, forged.signature)).toMatchObject({ ok: false, rule: 9 });
   });
+
+  it("refuses a signature over 4,096 bytes without asking the gate, which may not check it", async () => {
+    const result = await reader.check(draftFor(), "0x" + "ab".repeat(4_097));
+    expect(result).toMatchObject({ ok: false, readyToSign: false, rule: 2, ruleId: "G2", controlProof: null });
+    expect(protocol.node.callsTo("check")).toHaveLength(0);
+  });
 });
 
 describe("mint", () => {
+  it("sends nothing when the signature is too long for any reader to accept", async () => {
+    const failure = await client.mint(draftFor(), "0x" + "ab".repeat(4_097)).catch((e) => e);
+    expect(failure).toBeInstanceOf(ConformanceFailedError);
+    expect(failure.rule).toBe(2);
+    expect(protocol.node.callsTo("mint")).toHaveLength(0);
+  });
+
   it("mints and returns a file the strict reader accepts", async () => {
     const draft = draftFor({ metadata: { tags: ["treasury"] } });
     const minted = await client.mint(draft, await sign(draft));

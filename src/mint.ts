@@ -15,6 +15,8 @@ import {
   NOTA_EIP712_PRIMARY_TYPE,
   NOTA_EIP712_TYPES,
   NOTA_FILE_EXTENSION,
+  NOTA_MAX_SIGNATURE_BYTES,
+  NotaConformanceError,
   NotaSignatureError,
   buildSignature,
   computeNotaId,
@@ -174,10 +176,21 @@ export function bytesToHexString(bytes: Uint8Array | null | undefined): string {
   return out;
 }
 
+/** Length in bytes of a signature given as `0x` hex or as a `SIGN` payload. */
+export function signatureByteLength(signature: NotaSignature | string): number {
+  const hex = typeof signature === "string" ? signature : signature.signature;
+  return (hex.length - 2) / 2;
+}
+
 /**
  * The arguments of `mint(nota, metadata, signature)` and of the gate's
  * `check`, in order. Pass `"0x"` (or nothing) as the signature for an unsigned
  * preflight.
+ *
+ * @throws NotaSignatureError if the signature is not hex.
+ * @throws NotaConformanceError if it is longer than 4,096 bytes (rule G2).
+ *   A deployed gate may still admit such a signature, and no reader accepts
+ *   the file, so it is refused before anything is sent.
  */
 export function mintArguments(
   draft: NotaDraft,
@@ -186,6 +199,10 @@ export function mintArguments(
   const signatureHex = typeof signature === "string" ? signature : signature.signature;
   if (!/^0x([0-9a-fA-F]{2})*$/.test(signatureHex)) {
     throw new NotaSignatureError("The signature must be 0x plus an even number of hex digits.");
+  }
+  const bytes = signatureByteLength(signatureHex);
+  if (bytes > NOTA_MAX_SIGNATURE_BYTES) {
+    throw new NotaConformanceError("G2", "signature", `is ${bytes} bytes; the limit is ${NOTA_MAX_SIGNATURE_BYTES}`);
   }
   return [toNotaStruct(draft.content), bytesToHexString(draft.metadata), signatureHex.toLowerCase()];
 }

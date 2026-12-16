@@ -108,6 +108,11 @@ describe("calldata", () => {
     expect(mintArguments(draft)[2]).toBe("0x");
     expect(() => mintArguments(draft, "abc")).toThrow(NotaSignatureError);
   });
+
+  it("refuses a signature over 4,096 bytes", () => {
+    expect(mintArguments(draft, "0x" + "ab".repeat(4_096))[2]).toHaveLength(2 + 2 * 4_096);
+    expect(() => mintArguments(draft, "0x" + "ab".repeat(4_097))).toThrow(/G2.*4097 bytes; the limit is 4096/);
+  });
 });
 
 function baseInput() {

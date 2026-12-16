@@ -13,6 +13,7 @@ import { getAddress, isHexString, keccak256, solidityPacked } from "ethers";
 import type { Contract, Log, Provider, Signer, TransactionReceipt } from "ethers";
 import { NotareumConformanceGateABI, NotareumNotaRegistryABI } from "../abi/index.js";
 import {
+  NOTA_MAX_SIGNATURE_BYTES,
   computeNotaId,
   computeNotaResourceId,
   controlProofName,
@@ -32,6 +33,7 @@ import {
   findNotaMintedLog,
   mintArguments,
   notaFileFromMintLog,
+  signatureByteLength,
   suggestNotaFileName,
   summarizeNotaMintedLog,
   toNotaStruct,
@@ -176,6 +178,18 @@ export class RegistryClient {
     const registry = await this.deployment();
     const notaId = computeNotaId(draft.content, registry);
     const resourceId = computeNotaResourceId(draft.content);
+    const failed = (rule: number): PreflightResult => ({
+      ok: false,
+      readyToSign: rule === 9,
+      rule,
+      ruleId: GATE_RULES[rule]?.id ?? `G${rule}`,
+      message: describeGateRule(rule),
+      notaId,
+      resourceId,
+      controlProof: null,
+    });
+    // Decided here because a deployed gate may not check the size of the signature.
+    if (signature !== undefined && signatureByteLength(signature) > NOTA_MAX_SIGNATURE_BYTES) return failed(2);
     const args = mintArguments(draft, signature);
     const gate = protocolContract(await this.conformanceGate(), NotareumConformanceGateABI, this.provider);
     try {
@@ -193,17 +207,7 @@ export class RegistryClient {
     } catch (err) {
       const revert = decodeRevert(err);
       if (revert === null || revert.name !== "ConformanceFailed") throw callError("check", err);
-      const rule = Number(revert.args[0]);
-      return {
-        ok: false,
-        readyToSign: rule === 9,
-        rule,
-        ruleId: GATE_RULES[rule]?.id ?? `G${rule}`,
-        message: describeGateRule(rule),
-        notaId,
-        resourceId,
-        controlProof: null,
-      };
+      return failed(Number(revert.args[0]));
     }
   }
 
