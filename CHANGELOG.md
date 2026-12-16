@@ -1,3 +1,14 @@
+## [2.1.0](https://github.com/notareum/notareum-ts-sdk/compare/v2.0.0...v2.1.0) (2026-12-16)
+
+### Features
+
+* **api:** export NOTA_MAX_SIGNATURE_BYTES ([5b9f82c](https://github.com/notareum/notareum-ts-sdk/commit/5b9f82cf4c4199f7c2c7d3e545b55a9ec5d1665a))
+
+### Bug Fixes
+
+* **core:** reject contract signatures over 4,096 bytes ([f3f01fe](https://github.com/notareum/notareum-ts-sdk/commit/f3f01fe4768bc8f9ec9f63a0b37913bf6bf35633))
+* **registry:** refuse to mint with a signature no reader accepts ([197ac99](https://github.com/notareum/notareum-ts-sdk/commit/197ac99037aa874b866f9e21cfd56c621729a195))
+
 ## [2.0.0](https://github.com/notareum/notareum-ts-sdk/compare/v1.0.0...v2.0.0) (2026-11-26)
 
 ### ⚠ BREAKING CHANGES
